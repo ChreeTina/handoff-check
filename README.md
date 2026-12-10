@@ -1,11 +1,13 @@
 # Resume Check · v0.2 technical preview
 
+English · [简体中文](README.zh-CN.md)
+
 **A handoff can say “tests passed” and still carry yesterday's build.**
 Resume Check is an Agent Skill plus a local Python CLI. It checks evidence before the next agent acts. It does not write a handoff, replay logs, watch sessions, or upload anything.
 
 ### Try it in 30 seconds
 
-Requires Python 3.11+. No dependencies, network, or Git for the ZIP demo.
+Requires Python 3.11+. The ZIP demo needs no third-party dependencies, network, or Git.
 
 ```sh
 python3 demo_archive.py
@@ -34,13 +36,14 @@ Exit codes: 0 = checks matched, 1 = hold, 2 = invalid input. Output is JSON.
 
 Hashes detect drift against a supplied receipt, not who made it. This CLI checks declared evidence type and reported jobs; it cannot prove a site was visited, verify a claimed job state, or catch a malicious sender who replaces both an artifact and its digest. It does not inspect ignored working-tree files or promise reproducibility. Use stable directories you control, and never use a receipt alone to authorize a release.
 
-## 与已有工具的区别
+## Related projects
 
-- [agent-handoff](https://github.com/jensvanbellen/agent-handoff) 做跨 Agent 摘要与续跑。
-- [agents-handoff](https://github.com/Ryujin-Labs/agents-handoff) 是有结构验证、Git 元数据和凭据扫描的交接工具链。
-- [aga-verify-agent](https://github.com/agakadela/aga-verify-agent) 做任务完成度与证据审查。
-- [review-evidence-publisher](https://github.com/nick-cobra/review-evidence-publisher) 通过 GitHub Actions 传输和验证证据；[AgentReceipt](https://github.com/ametel01/agentreceipt) 也做证据记录与完整性校验。
-- 本项目不替代这些工具。重点是**接收方单独提供验收要求**，用一条离线命令检查干净的 checkout、每条必需证据的类型和文件摘要。它不会把文件校验通过等同于实际测试通过。
+- [agent-handoff](https://github.com/jensvanbellen/agent-handoff): cross-agent summaries and resumption.
+- [agents-handoff](https://github.com/Ryujin-Labs/agents-handoff): structured handoffs, Git metadata, and credential checks.
+- [aga-verify-agent](https://github.com/agakadela/aga-verify-agent): review of completion claims and evidence.
+- [review-evidence-publisher](https://github.com/nick-cobra/review-evidence-publisher) and [AgentReceipt](https://github.com/ametel01/agentreceipt): evidence transport or evidence records and validation.
+
+Resume Check focuses on the receiver: supply acceptance rules separately, then check files and declared evidence offline.
 
 ## v0.2: check a legacy ZIP directly
 
@@ -69,3 +72,5 @@ encrypted entries. Limits: 10,000 entries, 512 MiB of declared uncompressed
 data, 1 MiB per metadata file. It does not parse prose as proof.
 
 Run python3 -m unittest -v for the synthetic regression suite.
+
+[MIT License](LICENSE)

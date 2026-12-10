@@ -4,9 +4,9 @@
 
 A Python tool for handing off code between AI coding assistants, with no third-party dependencies. Pack the exact files the next AI needs into a clean ZIP archive, and let the receiving AI run the same tool to verify the bundle arrived intact.
 
-## Quick try
+## Pack and verify
 
-From a fresh clone or download of this repo, run these two commands to see it in action:
+Run these commands from the Handoff Check directory:
 
 ```bash
 python3 handoff.py pack handoff.zip --file README.md
@@ -15,7 +15,7 @@ python3 handoff.py verify handoff.zip
 
 Requires Python 3.11 or newer. On Windows, swap `python3` for `py -3`.
 
-## Using it on your own project
+## Pack files from another project
 
 Point `--root` at your project folder and repeat `--file` for each file you want to include:
 
@@ -25,8 +25,9 @@ python3 handoff.py pack project-handoff.zip --root /path/to/your/project --file 
 
 If a ZIP archive with that name already exists, pick a different output filename.
 
-## More docs & license
+## File lists and test logs
 
-- Attaching test logs to a handoff bundle: [Workflow guide](docs/workflow.md)
-- Using a reusable file list instead of listing flags: [Reference](docs/reference.md)
-- License: [MIT](LICENSE)
+- [Attach test logs](docs/workflow.md)
+- [Pack from a file list](docs/reference.md#pack-from-a-file-list): put one path per line in a text file instead of repeating `--file`.
+
+[MIT License](LICENSE)

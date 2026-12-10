@@ -1,30 +1,32 @@
 # Handoff Check
 
-[English](README.md) · 简体中文 · v0.3 预览
+[English](README.md)
 
-换个 AI 接着做项目时，交接文档里写的「已经测过了」，有时就只是一句话。
+写代码写到一半换另一个 AI 接手时，把需要交接的文件挑出来打成 ZIP；接手的 AI 用同一个脚本核对收到的包，确认文件没缺没乱。不用装第三方依赖。
 
-我们拿一份真实的交接 ZIP 试过：30 个文件全都对得上，但找不到能确认浏览器导出完成的记录。后来在副本里改了一行交接文档，工具也指出了具体哪份文件变了。原包没动。
+## 试一下
 
-## 打包、检查
+刚克隆或下载完仓库的话，在当前目录直接跑这两行就能看到效果：
 
-在仓库目录里运行，需要 Python 3.11 或更新版本。Windows 上可以用 `py -3` 替换 `python3`。
-
-```sh
+```bash
 python3 handoff.py pack handoff.zip --file README.md
 python3 handoff.py verify handoff.zip
 ```
 
-```text
-Files: 1/1 checksums match.
-Evidence: not checked.
-  No receiver-supplied evidence policy.
+要求 Python 3.11 及以上版本。如果你在用 Windows，把命令里的 `python3` 换成 `py -3` 就行。
+
+## 用在自己的项目里
+
+通过 `--root` 指定你的项目目录，要带走哪些文件就多写几个 `--file`：
+
+```bash
+python3 handoff.py pack project-handoff.zip --root /path/to/your/project --file src/main.py --file pyproject.toml
 ```
 
-README 的校验和对得上。这次没检查测试记录。[这个例子](docs/workflow.zh-CN.md)演示了接手方要求测试日志时，两种包会分别查出什么。
+如果当前目录已经存在同名的 ZIP 文件，换个文件名再打包。
 
-给自己的项目打包时，用 `--root` 指定项目目录，重复写 `--file` 或传入一份[文件清单](docs/reference.zh-CN.md#用文件清单打包)。如果 ZIP 已存在，换个名字。
+## 进阶用法与许可
 
-把工作交给 AI 时，可以给它[这段任务说明](docs/agent-task.md)。原来的 ZIP / Git 检查命令仍然可用，见[参数和文件格式](docs/reference.zh-CN.md)。
-
-[MIT](LICENSE)
+- 想把测试日志也一并附进交接包：[工作流说明](docs/workflow.zh-CN.md)
+- 想直接维护一份固定的交接文件清单：[参数与清单参考](docs/reference.zh-CN.md)
+- 开源协议：[MIT](LICENSE)

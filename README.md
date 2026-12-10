@@ -1,30 +1,32 @@
 # Handoff Check
 
-English · [简体中文](README.zh-CN.md) · v0.3 preview
+[简体中文](README.zh-CN.md)
 
-When another coding agent picks up a project, “tests passed” sometimes turns out to be a line in the handoff notes.
+A Python tool for handing off code between AI coding assistants, with no third-party dependencies. Pack the exact files the next AI needs into a clean ZIP archive, and let the receiving AI run the same tool to verify the bundle arrived intact.
 
-We tried this on a real handoff ZIP. All 30 files matched their checksums, but the package had no record to back up a browser export. We changed one line of the notes in a copy, and the checker named the file that had changed.
+## Quick try
 
-## Pack and check
+From a fresh clone or download of this repo, run these two commands to see it in action:
 
-From this repo, using Python 3.11 or later (on Windows, use `py -3` instead of `python3`):
-
-```sh
+```bash
 python3 handoff.py pack handoff.zip --file README.md
 python3 handoff.py verify handoff.zip
 ```
 
-```text
-Files: 1/1 checksums match.
-Evidence: not checked.
-  No receiver-supplied evidence policy.
+Requires Python 3.11 or newer. On Windows, swap `python3` for `py -3`.
+
+## Using it on your own project
+
+Point `--root` at your project folder and repeat `--file` for each file you want to include:
+
+```bash
+python3 handoff.py pack project-handoff.zip --root /path/to/your/project --file src/main.py --file pyproject.toml
 ```
 
-The README matches its checksum. No test records were checked. To see what happens when the next agent asks for a test log, follow the [worked example](docs/workflow.md).
+If a ZIP archive with that name already exists, pick a different output filename.
 
-For your own project, add `--root ./my-project` with the actual project path. Repeat `--file` or use a [file list](docs/reference.md#pack-from-a-file-list). Pick a new ZIP name if one already exists.
+## More docs & license
 
-There's an [agent task prompt](docs/agent-task.md) you can paste into a coding session. The [reference](docs/reference.md) covers the ZIP format and existing Git-checkout command.
-
-[MIT](LICENSE)
+- Attaching test logs to a handoff bundle: [Workflow guide](docs/workflow.md)
+- Using a reusable file list instead of listing flags: [Reference](docs/reference.md)
+- License: [MIT](LICENSE)

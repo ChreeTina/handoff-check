@@ -1,71 +1,24 @@
-# Resume Check
+# Handoff Check
 
-English · [简体中文](README.zh-CN.md) · v0.2 preview
+English · [简体中文](README.zh-CN.md) · v0.3 preview
 
-Check a ZIP left by an AI coding agent. If the notes say “browser export done” but there's no export in the ZIP, Resume Check lets you see which files match the checksum list and which results you still need.
+When another coding agent picks up a project, “tests passed” sometimes turns out to be a line in the handoff notes.
 
-## Try the example
+We tried this on a real handoff ZIP. All 30 files matched their checksums, but the package had no record to back up a browser export. We changed one line of the notes in a copy, and the checker named the file that had changed.
 
-Download this repo, then run this from the repo folder:
+## Pack and check
 
-```sh
-python3 demo_archive.py
-```
-
-You need Python 3.11 or later. On Windows, use `py -3 demo_archive.py`. No packages to install or network access needed.
-
-The demo makes a ZIP with a note that says “browser export done” and a checksum list, but no export. Here's the short version of what comes back:
-
-```text
-integrity.status = checksums_matched
-evidence.status  = hold
-```
-
-The note matches its checksum. There still isn't evidence that the export happened. If you only want to check the files, leave out the policy.
-
-## Check a ZIP
-
-No extraction, Git checkout, or network is needed for ZIP mode:
+Run this from the downloaded repo with Python 3.11 or later. On Windows, use `py -3` instead of `python3`.
 
 ```sh
-python3 resume-check/scripts/check.py --archive handoff.zip
-python3 resume-check/scripts/check.py --archive handoff.zip --policy trusted-policy.json
+python3 handoff.py pack handoff.zip --root ./my-project --file README.md
+python3 handoff.py verify handoff.zip
 ```
 
-The ZIP must contain one SHA256SUMS.txt at the root or under one wrapper
-directory. Entries are standard SHA-256 checksum lines with member paths
-relative to the manifest. The manifest must cover every file except itself.
-Nested archives are checked as bytes, not recursively opened.
+Replace `my-project` with your project directory. Repeat `--file` for each file to include. The pack command writes the checksum list; the check command tells the person receiving the ZIP which files don't match.
 
-- integrity reports missing, modified and unlisted files. Optionally supply
-  --expected-archive-sha256 from an independent receiver record. A matching
-  embedded manifest alone cannot authenticate the archive.
-- evidence is not_assessed without a policy. With an independent policy,
-  a ZIP that matches all hashes but has no receipts returns evidence hold.
-  
-Exit 0 means requested mechanical checks matched (integrity only if no
-policy); 1 means hold; 2 means invalid or unsupported input. The archive
-reader rejects ambiguous manifests, duplicate or unsafe names, links and
-encrypted entries. Limits: 10,000 entries, 512 MiB of declared uncompressed
-data, 1 MiB per metadata file.
+Want to include test results? The [worked example](docs/workflow.md) uses an actual test log and a separately saved list of what the receiver expects.
 
-## Check a Git checkout
+There's an [agent task prompt](docs/agent-task.md) you can paste into a coding session. The [reference](docs/reference.md) covers the ZIP format and existing Git-checkout command.
 
-This mode also requires Git. Use the checked-out repo, an already unpacked evidence directory outside the repo, and a policy from the receiver. On Windows use `py -3` instead of `python3` if needed.
-
-```sh
-python3 resume-check/scripts/check.py --repo /path/to/project --bundle /path/to/evidence --policy /path/to/trusted-policy.json
-python3 demo.py
-python3 -m unittest -v
-```
-
-Policy: `{"version":1,"required":{"browser-export":"live"}}`.
-Accepted kinds: `live`, `fixture`, `unit`. The receiving team defines the meaning of each gate.
-
-The bundle's `receipts.json` has `version: 1`, `commit` (full Git HEAD), `pending_jobs` (an array, empty if none are reported), and `checks` (gate name to object). Each gate object has `kind`, `result`, `file` (relative to the bundle), and `sha256` (lowercase hex for the exact file). The passing result must be `pass`. See `test_resume_check.py` for a complete generated example.
-
-Exit codes: 0 = checks matched, 1 = hold, 2 = invalid input. Output is JSON.
-
-A match means the files and records line up. To see whether a test actually ran, open the result file or run the test again.
-
-[MIT License](LICENSE)
+[MIT](LICENSE)

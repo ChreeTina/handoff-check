@@ -1,20 +1,20 @@
-# Resume Check · v0.2 技术预览
+# Resume Check
 
-[English](README.md) · 简体中文
+[English](README.md) · 简体中文 · v0.2 预览版
 
-**交接包里的文件都对得上，不代表上一个 AI 把活干完了。**
+换个 AI 接着写代码之前，我想先知道两件事：交接包里的文件有没有变？所谓「测试通过」，有东西能对得上吗？
 
-Resume Check 是一个 Agent Skill，也可以作为独立的 Python 命令行工具使用。它分别报告文件完整性和交接证据是否满足接收方的验收要求。它不会生成交接文档、执行包内文件、监控会话或上传资料。
+Resume Check 就查这两件事。它能直接读 ZIP，也能对照 Git 工作区查证据。所有检查都在本地跑。
 
-## 30 秒试用
+## 先跑个例子
 
-需要 Python 3.11 或更新版本。ZIP 演示不需要第三方依赖、Git 或网络。Windows 上可用 `py -3` 代替 `python3`。
+需要 Python 3.11+。这个例子不用装依赖，也不用 Git。Windows 上可以把 `python3` 换成 `py -3`。
 
 ```sh
 python3 demo_archive.py
 ```
 
-演示会自己生成一个 ZIP。文件通过了校验，但包内没有足够的证据证明真实浏览器导出已完成，所以结果是 **hold（暂缓）**。
+脚本会造一个交接包，里面写着「浏览器导出成功」。文件校验能过，但包里没有导出结果，工具会报 `hold`。这就知道该补什么了。
 
 ## 直接检查 ZIP 交接包
 
@@ -44,19 +44,10 @@ python3 -m unittest -v
 
 证据目录中的 `receipts.json` 包含 `version: 1`、`commit`（完整 Git HEAD）、`pending_jobs`（未报告有待完成任务时用空数组）和 `checks`（以验收项名称为键的对象）。每项提供 `kind`、`result`、`file`（证据目录内的相对路径）和 `sha256`（小写十六进制）；通过时 `result` 必须为 `pass`。完整的合成示例见 [测试](test_resume_check.py)。接收方定义每个验收项的含义。
 
-## 怎么读结果
+## 返回值和限制
 
 输出为 JSON。退出码 `0` 表示所请求的检查通过（未提供策略时只查完整性），`1` 表示暂缓，`2` 表示输入无效或不受支持。
 
 即使声明的证据满足策略，工具也不能证明测试真跑过、任务确实已结束，或批准发布。ZIP 模式不验证 Git 工作区；Git 模式不检查被忽略的文件。摘要也不能识别同时替换了证据和其摘要的人。
-
-## 相关项目
-
-- [agent-handoff](https://github.com/jensvanbellen/agent-handoff)：跨 Agent 的摘要与续跑。
-- [agents-handoff](https://github.com/Ryujin-Labs/agents-handoff)：结构化交接、Git 元数据和凭据检查。
-- [aga-verify-agent](https://github.com/agakadela/aga-verify-agent)：审查任务完成度与证据。
-- [review-evidence-publisher](https://github.com/nick-cobra/review-evidence-publisher) 和 [AgentReceipt](https://github.com/ametel01/agentreceipt)：证据传输或记录与校验。
-
-Resume Check 专注于接收端：由接手的人独立指定验收要求，再离线核对文件与声明的证据。
 
 [MIT 许可证](LICENSE)

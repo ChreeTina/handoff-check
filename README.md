@@ -2,19 +2,26 @@
 
 English · [简体中文](README.zh-CN.md) · v0.2 preview
 
-Before I ask another AI to pick up a coding task, I want to know two things: did any of the handoff files change, and is there anything to back up “tests passed”?
+Check a ZIP left by an AI coding agent. If the notes say “browser export done” but there's no export in the ZIP, Resume Check lets you see which files match the checksum list and which results you still need.
 
-Resume Check checks both on your machine. Point it at a ZIP, or give it a Git checkout and a folder of evidence.
+## Try the example
 
-## Try it
-
-All you need for this demo is Python 3.11+. On Windows, `py -3` works in place of `python3`.
+Download this repo, then run this from the repo folder:
 
 ```sh
 python3 demo_archive.py
 ```
 
-The script makes a ZIP that says “browser export worked.” The checksums match, but there's no export in the bundle, so the result is `hold`.
+You need Python 3.11 or later. On Windows, use `py -3 demo_archive.py`. No packages to install or network access needed.
+
+The demo makes a ZIP with a note that says “browser export done” and a checksum list, but no export. Here's the short version of what comes back:
+
+```text
+integrity.status = checksums_matched
+evidence.status  = hold
+```
+
+The note matches its checksum. There still isn't evidence that the export happened. If you only want to check the files, leave out the policy.
 
 ## Check a ZIP
 

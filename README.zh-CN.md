@@ -1,20 +1,27 @@
 # Resume Check
 
-[English](README.md) · 简体中文 · v0.2 预览版
+[English](README.md) · 简体中文 · v0.2 预览
 
-换个 AI 接着写代码之前，我想先知道两件事：交接包里的文件有没有变？所谓「测试通过」，有东西能对得上吗？
+检查 AI 写代码时留下的交接 ZIP。比如，交接笔记写着「网页已经导出了」，但 ZIP 里没有导出的文件。Resume Check 可以告诉你：目前包里有哪些文件能对上清单，以及你要求的结果还缺什么。
 
-Resume Check 就查这两件事。它能直接读 ZIP，也能对照 Git 工作区查证据。所有检查都在本地跑。
+## 跑个例子
 
-## 先跑个例子
+下载这个仓库，在仓库目录运行：
 
-需要 Python 3.11+。这个例子不用装依赖，也不用 Git。Windows 上可以把 `python3` 换成 `py -3`。
-
-```sh
-python3 demo_archive.py
+```powershell
+py -3 demo_archive.py
 ```
 
-脚本会造一个交接包，里面写着「浏览器导出成功」。文件校验能过，但包里没有导出结果，工具会报 `hold`。这就知道该补什么了。
+用的是 Python 3.11 或更新版本。macOS、Linux 上用 `python3 demo_archive.py`。不用装 Python 包，不用联网。
+
+例子会生成一个 ZIP：里面有一份写着「导出成功」的笔记和一份文件清单，没放导出结果。输出里这两行最有用（省略了其他字段）：
+
+```text
+integrity.status = checksums_matched
+evidence.status  = hold
+```
+
+第一行说笔记和清单对得上；第二行说还不能凭这个 ZIP 确认导出成功。只想检查文件有没有变的话，不用提供验收规则。
 
 ## 直接检查 ZIP 交接包
 

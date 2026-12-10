@@ -2,6 +2,14 @@
 
 [返回 README](../README.zh-CN.md) · [English](reference.md)
 
+## 用文件清单打包
+
+```sh
+python3 handoff.py pack handoff.zip --root ./my-project --file README.md --files-from ./my-project/files.txt
+```
+
+清单文件本身的路径以当前目录为准；清单里每个文件的路径以 `--root` 为准。清单用 UTF-8 编码，每行一个路径，支持 BOM 和 CRLF，忽略空白行。路径用 `/`，有空格也不用加引号。两个选项都能重复传入，合起来有重复文件会报错（不区分大小写）。所有清单总共不能超过 1 MiB。除非显式选中，清单文件本身不会进 ZIP。
+
 ## 直接检查 ZIP 交接包
 
 无需解压，也不需要 Git：

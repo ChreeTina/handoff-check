@@ -92,3 +92,52 @@ class PackCLI(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertIn("Files: 1/1 checksums match.", result.stdout)
         self.assertIn("Evidence: not checked.", result.stdout)
+
+    def test_file_lists_support_bom_crlf_spaces_and_explicit_files(self):
+        name = "测试 report.txt"
+        (self.root / name).write_text("结果", encoding="utf-8")
+        first = self.root / "first.txt"
+        first.write_bytes(f"{name}\r\n\r\n".encode("utf-8-sig"))
+        second = self.root / "second.txt"
+        second.write_text("tests.txt\n", encoding="utf-8")
+        run = self.pack("--file", "notes.md", "--files-from", first, "--files-from", second,
+                        "--evidence", "tests", "unit", "pass", "tests.txt", "--jobs-finished")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        with ZipFile(self.archive) as z:
+            self.assertEqual(set(z.namelist()), {
+                "notes.md", name, "tests.txt", "receipts.json", "SHA256SUMS.txt"
+            })
+        self.assertEqual(self.verify("--policy", self.policy)[0], 0)
+
+    def test_file_list_only(self):
+        selection = self.root / "select.txt"
+        selection.write_text("notes.md\n", encoding="utf-8")
+        run = self.pack("--files-from", selection)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        with ZipFile(self.archive) as z:
+            self.assertEqual(set(z.namelist()), {"notes.md", "SHA256SUMS.txt"})
+
+    def test_file_list_reuses_selection_checks(self):
+        selection = self.root / "select.txt"
+        for contents, message, extra in (
+            (b"NOTES.md\n", "selected more than once", ("--file", "notes.md")),
+            (b"../outside.txt\n", "invalid relative file name", ()),
+            (b".env\n", "reserved or excluded", ()),
+            (b" \r\n", "select at least one file", ()),
+            (b"\xff\n", "not UTF-8", ()),
+        ):
+            with self.subTest(contents=contents):
+                selection.write_bytes(contents)
+                run = self.pack("--files-from", selection, *extra)
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+                self.assertIn(message, run.stderr)
+                self.assertFalse(self.archive.exists())
+
+    def test_file_lists_have_a_combined_byte_limit(self):
+        first, second = self.root / "first.txt", self.root / "second.txt"
+        for selection in (first, second):
+            selection.write_bytes(b"\n" * (600 * 1024))
+        run = self.pack("--file", "notes.md", "--files-from", first, "--files-from", second)
+        self.assertEqual(run.returncode, 2, run.stderr)
+        self.assertIn("bytes combined", run.stderr)
+        self.assertFalse(self.archive.exists())

@@ -6,9 +6,35 @@ import sys
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "resume-check" / "scripts"))
-from archive_check import inspect_zip
+from archive_check import MAX_MEMBERS, inspect_zip
 from check import read_json
 from pack_handoff import pack
+
+
+MAX_SELECTION_BYTES = 1024 * 1024
+
+
+def selected_names(explicit, lists):
+    names = list(explicit)
+    remaining = MAX_SELECTION_BYTES
+    for path in lists:
+        if not path.is_file():
+            raise ValueError(f"--files-from needs a regular text file: {path}")
+        with path.open("rb") as stream:
+            data = stream.read(remaining + 1)
+        if len(data) > remaining:
+            raise ValueError(f"--files-from lists exceed {MAX_SELECTION_BYTES} bytes combined")
+        remaining -= len(data)
+        try:
+            lines = data.decode("utf-8-sig").replace("\r\n", "\n").split("\n")
+        except UnicodeDecodeError as err:
+            raise ValueError(f"--files-from is not UTF-8: {path}") from err
+        names.extend(line for line in lines if line.strip())
+        if len(names) >= MAX_MEMBERS:
+            raise ValueError("too many selected files")
+    if not names:
+        raise ValueError("select at least one file with --file or --files-from")
+    return names
 
 
 def main(argv=None):
@@ -17,7 +43,9 @@ def main(argv=None):
     make = commands.add_parser("pack", help="zip only the files you name")
     make.add_argument("output", type=Path)
     make.add_argument("--root", type=Path, default=Path("."))
-    make.add_argument("--file", action="append", required=True, help="relative to --root; repeat for each file")
+    make.add_argument("--file", action="append", default=[], help="relative to --root; repeat for each file")
+    make.add_argument("--files-from", action="append", type=Path, default=[],
+                      help="UTF-8 text list; one path relative to --root per line; repeatable")
     make.add_argument("--evidence", action="append", nargs=4, default=[],
                       metavar=("CHECK", "KIND", "RESULT", "FILE"))
     make.add_argument("--jobs-finished", action="store_true", help="declare no jobs are pending")
@@ -29,7 +57,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "pack":
-            count = pack(args.root, args.output, args.file, args.evidence, args.jobs_finished)
+            count = pack(args.root, args.output, selected_names(args.file, args.files_from), args.evidence, args.jobs_finished)
             print(f"Wrote {args.output} ({count} selected files).")
             return 0
         report, code = inspect_zip(

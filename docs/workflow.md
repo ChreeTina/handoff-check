@@ -2,32 +2,46 @@
 
 [简体中文](workflow.zh-CN.md)
 
-Here is a workflow you can run in this repo. Substitute your own project and test command when you use it elsewhere.
+Run these from this repo. On Windows, use `py -3` instead of `python3`. If a ZIP already exists, pick a new name.
 
-1. Run `python3 -m unittest -v > test-output.txt 2>&1`. Check its exit code before recording a result.
-2. If it passed and no jobs are pending, make a ZIP:
+## Start with a ZIP that has no test log
 
-   ```sh
-   python3 handoff.py pack tested.zip --file README.md --file test-output.txt --evidence tests unit pass test-output.txt --jobs-finished
-   ```
+On the receiving side, save this as `receiver.json`. Keep it outside the ZIP.
 
-   If it failed, use `fail` instead of `pass`. If you don't know whether jobs are still running, omit `--jobs-finished`. Pack copies files and writes records; it doesn't run tests.
+```json
+{"version": 1, "required": {"tests": "unit"}}
+```
 
-3. On the receiving side, save this as `receiver.json`, **outside the ZIP**. The receiver chooses which checks to require.
+```sh
+python3 handoff.py pack no-tests.zip --file README.md
+python3 handoff.py verify no-tests.zip --policy receiver.json
+```
 
-   ```json
-   {"version": 1, "required": {"tests": "unit"}}
-   ```
+```text
+Files: 1/1 checksums match.
+Evidence: hold.
+  No checksummed receipts.json; required gates cannot be assessed.
+  tests: no receipt
+```
 
-   ```sh
-   python3 handoff.py verify tested.zip --policy receiver.json
-   ```
+The file is intact. The receiver asked for a test record and didn't get one. The check exits with code `1`.
 
-   A matching result looks like this:
+## Run the tests and send a new ZIP
 
-   ```text
-   Files: 3/3 checksums match.
-   Evidence: declared results match.
-   ```
+```sh
+python3 -m unittest -v > test-output.txt 2>&1
+```
 
-The third file is the generated `receipts.json`. A ZIP containing only the README still passes the file check, but the same policy reports `hold` with `tests: no receipt`. Open the test log for details or rerun the tests if you need a result from your own machine.
+Check the exit code before packing (`$?` in a POSIX shell, `$LASTEXITCODE` in PowerShell). The command below assumes the tests passed and you checked that no jobs are still running. Use `fail` if the tests failed, and omit `--jobs-finished` if jobs are pending or their status is unknown.
+
+```sh
+python3 handoff.py pack tested.zip --file README.md --file test-output.txt --evidence tests unit pass test-output.txt --jobs-finished
+python3 handoff.py verify tested.zip --policy receiver.json
+```
+
+```text
+Files: 3/3 checksums match.
+Evidence: declared results match.
+```
+
+The third file is the generated `receipts.json`. This checks the record against the receiver's policy. If you need your own test result, rerun the tests in a trusted checkout.

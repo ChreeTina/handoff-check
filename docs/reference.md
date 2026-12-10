@@ -2,6 +2,14 @@
 
 [Back to README](../README.md) · [简体中文](reference.zh-CN.md)
 
+## Pack from a file list
+
+```sh
+python3 handoff.py pack handoff.zip --root ./my-project --file README.md --files-from ./my-project/files.txt
+```
+
+The list path is relative to your working directory; each entry is relative to `--root`. Use one path per line in UTF-8 (a BOM and CRLF are allowed). Blank lines are ignored. Write paths with `/` and without quotes, even if they contain spaces. You can repeat either option; duplicates, including case-insensitive matches, are errors. All lists combined are limited to 1 MiB. A list isn't included unless you select it as a file.
+
 ## Check a ZIP
 
 No extraction, Git checkout, or network is needed for ZIP mode:

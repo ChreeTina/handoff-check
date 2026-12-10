@@ -54,7 +54,7 @@ def pack(root, output, names, records, jobs_finished):
         if gate in checks or kind not in KINDS or result not in {"pass", "fail"}:
             raise ValueError(f"duplicate check or invalid kind/result: {gate}")
         if name not in paths:
-            raise ValueError(f"select the evidence file with --file: {name}")
+            raise ValueError(f"select the evidence file with --file or --files-from: {name}")
         checks[gate] = {"kind": kind, "result": result, "file": name}
     add_receipts = bool(checks or jobs_finished)
     if len(paths) + 1 + add_receipts > MAX_MEMBERS:

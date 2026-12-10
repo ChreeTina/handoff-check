@@ -8,16 +8,22 @@ We tried this on a real handoff ZIP. All 30 files matched their checksums, but t
 
 ## Pack and check
 
-Run this from the downloaded repo with Python 3.11 or later. On Windows, use `py -3` instead of `python3`.
+From this repo, using Python 3.11 or later (on Windows, use `py -3` instead of `python3`):
 
 ```sh
-python3 handoff.py pack handoff.zip --root ./my-project --file README.md
+python3 handoff.py pack handoff.zip --file README.md
 python3 handoff.py verify handoff.zip
 ```
 
-Replace `my-project` with your project directory. Repeat `--file` for each file to include. The pack command writes the checksum list; the check command tells the person receiving the ZIP which files don't match.
+```text
+Files: 1/1 checksums match.
+Evidence: not checked.
+  No receiver-supplied evidence policy.
+```
 
-Want to include test results? The [worked example](docs/workflow.md) uses an actual test log and a separately saved list of what the receiver expects.
+The README matches its checksum. No test records were checked. To see what happens when the next agent asks for a test log, follow the [worked example](docs/workflow.md).
+
+For your own project, add `--root ./my-project` with the actual project path. Repeat `--file` or use a [file list](docs/reference.md#pack-from-a-file-list). Pick a new ZIP name if one already exists.
 
 There's an [agent task prompt](docs/agent-task.md) you can paste into a coding session. The [reference](docs/reference.md) covers the ZIP format and existing Git-checkout command.
 
